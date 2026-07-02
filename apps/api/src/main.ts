@@ -1,4 +1,3 @@
-import { ValidationPipe } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
@@ -15,10 +14,6 @@ async function bootstrap(): Promise<void> {
     origin: config.get("WEB_ORIGIN", { infer: true }),
     credentials: true,
   });
-  app.useGlobalPipes(
-    new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: true }),
-  );
-
   const swaggerConfig = new DocumentBuilder()
     .setTitle("KhmerType AI API")
     .setDescription("REST API for the KhmerType AI typing platform")
