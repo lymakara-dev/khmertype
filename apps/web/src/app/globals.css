@@ -4,30 +4,50 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --success: oklch(0.627 0.17 149.2);
-  --warning: oklch(0.769 0.155 70.08);
+  /* Kbach — sandstone & terracotta (light-first) */
+  --sand-50: #fbf6ec; /* card / surface */
+  --sand-100: #f4ecdd; /* page background */
+  --sand-200: #efe4d0; /* alt background band */
+  --sand-300: #e0d3bc; /* hairline borders */
+  --sand-400: #c9b594; /* muted lines */
+
+  --ink: #2b211a; /* foreground */
+  --ink-soft: #6b5d4e; /* muted foreground */
+
+  --terracotta: #b4532b; /* primary / accent */
+  --terracotta-700: #8f3e1e; /* pressed / deep */
+  --ochre: #c08a2d; /* gold — premium, highlights */
+
+  --jade: #4e7a52; /* typing: correct cluster */
+  --brick: #b23a2e; /* typing: error cluster */
+
+  --radius: 0.6rem;
+
+  /* shadcn mappings — names unchanged, values point at the kbach palette */
+  --background: var(--sand-100);
+  --foreground: var(--ink);
+  --card: var(--sand-50);
+  --card-foreground: var(--ink);
+  --popover: var(--sand-50);
+  --popover-foreground: var(--ink);
+  --primary: var(--terracotta);
+  --primary-foreground: #fbf6ec;
+  --secondary: var(--sand-200);
+  --secondary-foreground: var(--ink);
+  --muted: var(--sand-200);
+  --muted-foreground: var(--ink-soft);
+  --accent: var(--ochre);
+  --accent-foreground: var(--ink);
+  --destructive: var(--brick);
+  --destructive-foreground: #fbf6ec;
+  --border: var(--sand-300);
+  --input: var(--sand-300);
+  --ring: var(--terracotta);
+  --success: var(--jade);
+  --warning: var(--ochre);
 }
 
+/* Dark scaffold — intentionally unwired for now; the kbach system ships light-first. */
 .dark {
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
@@ -78,8 +98,21 @@
   --color-ring: var(--ring);
   --color-success: var(--success);
   --color-warning: var(--warning);
-  --font-sans: var(--font-inter), var(--font-khmer), ui-sans-serif, system-ui, sans-serif;
-  --font-khmer: var(--font-khmer), "Khmer OS", "Noto Sans Khmer", sans-serif;
+  --color-jade: var(--jade);
+  --color-brick: var(--brick);
+  --color-ochre: var(--ochre);
+  --color-terracotta: var(--terracotta);
+  --color-terracotta-700: var(--terracotta-700);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-sand-50: var(--sand-50);
+  --color-sand-100: var(--sand-100);
+  --color-sand-200: var(--sand-200);
+  --color-sand-300: var(--sand-300);
+  --color-sand-400: var(--sand-400);
+  --font-sans: var(--font-hanken), var(--font-kantumruy), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-hanken), ui-sans-serif, sans-serif;
+  --font-khmer: var(--font-kantumruy), "Khmer OS", "Noto Sans Khmer", sans-serif;
 }
 
 @layer base {
@@ -93,5 +126,26 @@
   .font-khmer {
     font-family: var(--font-khmer);
     line-height: 1.9;
+  }
+}
+
+@layer utilities {
+  /* Angkor Wat floor checkerboard — decorative bands only, never under Khmer reading text. */
+  .kbach-checker {
+    background: repeating-conic-gradient(var(--sand-200) 0 25%, transparent 0 50%) 0 0 / 28px 28px;
+  }
+  /* Diamond lattice — two 45° hairline gradients in sand-300 at low alpha. */
+  .kbach-lattice {
+    background-image:
+      repeating-linear-gradient(
+        45deg,
+        color-mix(in srgb, var(--sand-300) 45%, transparent) 0 1px,
+        transparent 1px 14px
+      ),
+      repeating-linear-gradient(
+        -45deg,
+        color-mix(in srgb, var(--sand-300) 45%, transparent) 0 1px,
+        transparent 1px 14px
+      );
   }
 }

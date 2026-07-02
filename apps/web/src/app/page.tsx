@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BarChart3, BookOpenText, Keyboard, Sparkles } from "lucide-react";
+import { CornerOrnament, ScrollDivider, Spiral } from "@/components/kbach";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -32,13 +33,25 @@ const features = [
 export default function HomePage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4">
-      <section className="flex flex-col items-center gap-6 py-24 text-center">
-        <h1 className="font-khmer text-4xl font-bold sm:text-6xl">រៀនវាយអក្សរខ្មែរ</h1>
-        <p className="max-w-2xl text-lg text-muted-foreground">
+      <section className="relative mt-10 overflow-hidden rounded-2xl border bg-gradient-to-br from-sand-50 to-sand-200 px-8 py-16 sm:px-12 sm:py-20">
+        <Spiral
+          size={420}
+          className="pointer-events-none absolute -right-20 -bottom-28 text-terracotta opacity-[.06]"
+        />
+        <span className="text-xs font-semibold tracking-[0.2em] text-terracotta-700 uppercase">
+          The Khmer typing platform
+        </span>
+        <h1 className="font-display mt-4 max-w-xl text-4xl leading-[1.02] font-bold tracking-tight sm:text-6xl">
+          Master Khmer typing, one cluster at a time.
+        </h1>
+        <p className="font-khmer mt-4 max-w-2xl text-lg text-muted-foreground sm:text-xl" lang="km">
+          វាយអក្សរខ្មែរបានត្រឹមត្រូវ រហ័ស និងរីករាយ។
+        </p>
+        <p className="mt-3 max-w-xl text-muted-foreground">
           Learn to touch-type Khmer Unicode from beginner to expert — with live keyboard guidance
           and scoring that understands Khmer script.
         </p>
-        <div className="flex gap-3">
+        <div className="mt-8 flex gap-3">
           <Button size="lg" asChild>
             <Link href="/practice">Start typing</Link>
           </Button>
@@ -47,9 +60,13 @@ export default function HomePage() {
           </Button>
         </div>
       </section>
+
+      <ScrollDivider className="my-12" />
+
       <section className="grid gap-4 pb-24 sm:grid-cols-2 lg:grid-cols-4">
         {features.map((feature) => (
-          <Card key={feature.title}>
+          <Card key={feature.title} className="relative overflow-hidden">
+            <CornerOrnament size={96} />
             <CardHeader>
               <feature.icon className="size-6 text-primary" aria-hidden />
               <CardTitle className="text-base">{feature.title}</CardTitle>

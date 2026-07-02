@@ -1,17 +1,22 @@
 import type { Metadata } from "next";
-import { Inter, Noto_Sans_Khmer } from "next/font/google";
+import { Bricolage_Grotesque, Hanken_Grotesk, Kantumruy_Pro } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 import { SiteHeader } from "@/components/site-header";
 
-const inter = Inter({
-  variable: "--font-inter",
+const hanken = Hanken_Grotesk({
+  variable: "--font-hanken",
   subsets: ["latin"],
 });
 
-const notoSansKhmer = Noto_Sans_Khmer({
-  variable: "--font-khmer",
-  subsets: ["khmer"],
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin"],
+});
+
+const kantumruy = Kantumruy_Pro({
+  variable: "--font-kantumruy",
+  subsets: ["khmer", "latin"],
   weight: ["400", "500", "600", "700"],
 });
 
@@ -31,7 +36,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} ${notoSansKhmer.variable} font-sans antialiased`}>
+      <body
+        className={`${hanken.variable} ${bricolage.variable} ${kantumruy.variable} font-sans antialiased`}
+      >
         <Providers>
           <div className="flex min-h-screen flex-col">
             <SiteHeader />

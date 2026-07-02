@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Keyboard } from "lucide-react";
+import { Medallion } from "@/components/kbach";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { useAuthStore } from "@/stores/auth-store";
 
 export function SiteHeader() {
@@ -22,8 +21,8 @@ export function SiteHeader() {
     <header className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur">
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-6 px-4">
         <Link href="/" className="flex items-center gap-2 font-semibold">
-          <Keyboard className="size-5" aria-hidden />
-          <span>
+          <Medallion size={22} className="text-terracotta" />
+          <span className="font-display">
             KhmerType <span className="text-muted-foreground">AI</span>
           </span>
         </Link>
@@ -40,8 +39,8 @@ export function SiteHeader() {
             </Link>
           )}
         </nav>
+        {/* Theme toggle returns when the dark kbach palette ships. */}
         <div className="ml-auto flex items-center gap-2">
-          <ThemeToggle />
           {user !== null ? (
             <>
               <span className="hidden text-sm text-muted-foreground sm:inline">

@@ -26,7 +26,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
   }, [hydrate]);
 
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+    // The kbach design system ships light-first; the .dark scaffold stays unwired.
+    <ThemeProvider attribute="class" forcedTheme="light">
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     </ThemeProvider>
   );
