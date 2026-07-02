@@ -1,4 +1,7 @@
 export { segmentGraphemes, segmentGraphemesFallback } from "./segment.js";
+export { normalizeText } from "./normalize.js";
+export { compareText } from "./compare.js";
+export type { ClusterComparison, ClusterStatus, ComparisonResult } from "./compare.js";
 export {
   COENG,
   ZWJ,
