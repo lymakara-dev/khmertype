@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  TEACHER
+  PARENT
+  ADMIN
+}
+
+enum LessonCategory {
+  HOME_ROW
+  TOP_ROW
+  BOTTOM_ROW
+  NUMBERS
+  SYMBOLS
+  VOWELS
+  SUBSCRIPTS
+  WORDS
+  SENTENCES
+  PARAGRAPHS
+  DOCUMENTS
+  NEWS
+  LITERATURE
+  MIXED
+  PROFESSIONAL
+}
+
+enum SessionMode {
+  LESSON
+  PRACTICE
+  TEST
+}
+
+model User {
+  id            String          @id @default(cuid())
+  email         String          @unique
+  passwordHash  String
+  displayName   String
+  role          Role            @default(STUDENT)
+  xp            Int             @default(0)
+  level         Int             @default(1)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  refreshTokens RefreshToken[]
+  sessions      TypingSession[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model Lesson {
+  id          String          @id @default(cuid())
+  slug        String          @unique
+  title       String
+  titleKm     String
+  description String
+  category    LessonCategory
+  order       Int
+  /// { exercises: [{ id, type, text, targetWpm?, targetAccuracy? }] }
+  content     Json
+  published   Boolean         @default(false)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  sessions    TypingSession[]
+
+  @@index([category, order])
+  @@map("lessons")
+}
+
+model TypingSession {
+  id              String      @id @default(cuid())
+  userId          String
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId        String?
+  lesson          Lesson?     @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  mode            SessionMode
+  targetText      String
+  grossWpm        Float
+  netWpm          Float
+  cpm             Float
+  accuracy        Float
+  consistency     Float
+  durationMs      Int
+  keystrokes      Int
+  backspaces      Int
+  errorsCommitted Int
+  completedAt     DateTime
+  createdAt       DateTime    @default(now())
+
+  @@index([userId, createdAt])
+  @@index([lessonId])
+  @@map("typing_sessions")
+}
