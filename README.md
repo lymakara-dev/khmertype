@@ -1,8 +1,12 @@
-# KhmerType AI
-
-**The world's most advanced Khmer typing platform** — a grapheme-cluster-correct typing
-engine, structured NiDA-layout lessons, live on-screen keyboard guidance, and honest
-typing metrics, built as a TypeScript monorepo.
+<div align="center">
+  <img src="docs/assets/logo.png" alt="KhmerType AI logo" width="96" height="96" />
+  <h1>KhmerType AI</h1>
+  <p><strong>The world's most advanced Khmer typing platform</strong></p>
+  <p>
+    A grapheme-cluster-correct typing engine, structured NiDA-layout lessons,<br />
+    live on-screen keyboard guidance, and honest typing metrics — built as a TypeScript monorepo.
+  </p>
+</div>
 
 Typing tutors built for Latin scripts break on Khmer: they count UTF-16 code units,
 split coeng stacks in half, and flag in-progress IME composition as mistakes. KhmerType
@@ -13,6 +17,7 @@ engine all the way to the UI.
 
 ## Table of contents
 
+- [Screenshots](#screenshots)
 - [Features](#features)
 - [Architecture](#architecture)
 - [Monorepo layout](#monorepo-layout)
@@ -26,6 +31,17 @@ engine all the way to the UI.
 - [Project status & roadmap](#project-status--roadmap)
 
 ---
+
+## Screenshots
+
+**Practice screen** — live per-cluster feedback (green = correct, red = error), on-screen
+NiDA keyboard with next-key highlighting and finger guidance, real-time WPM/accuracy:
+
+![Practice screen with the interactive NiDA Khmer keyboard](docs/assets/screenshot-practice.png)
+
+|                         Landing page                          |                                  Dashboard                                   |
+| :-----------------------------------------------------------: | :--------------------------------------------------------------------------: |
+| ![KhmerType AI landing page](docs/assets/screenshot-home.png) | ![Dashboard with stats and plan badge](docs/assets/screenshot-dashboard.png) |
 
 ## Features
 
