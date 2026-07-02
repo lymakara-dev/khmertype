@@ -1,4 +1,4 @@
-# KhmerType AI — Architecture (Milestone 1)
+# KhmerType AI — Architecture
 
 ## Workspace
 
@@ -15,10 +15,10 @@ flowchart LR
   api -.->|later milestones| redis[(Redis 7)]
 ```
 
-| Piece                   | Stack                                                                                      |
-| ----------------------- | ------------------------------------------------------------------------------------------ |
-| `packages/khmer-engine` | TypeScript, Vitest. Segmentation, comparison, session state machine, metrics.               |
-| `apps/api`              | NestJS 11, Prisma 6, PostgreSQL, argon2, JWT, Swagger (`/docs`), Throttler, class-validator |
+| Piece                   | Stack                                                                                           |
+| ----------------------- | ----------------------------------------------------------------------------------------------- |
+| `packages/khmer-engine` | TypeScript, Vitest. Segmentation, comparison, session state machine, metrics.                   |
+| `apps/api`              | NestJS 11, Prisma 6, PostgreSQL, argon2, JWT, Swagger (`/docs`), Throttler, class-validator     |
 | `apps/web`              | Next.js 15 (App Router), Tailwind 4, shadcn/ui, Zustand, TanStack Query, RHF+zod, Framer Motion |
 
 Dev infrastructure: Docker Compose runs PostgreSQL on host port **5433** and Redis on
@@ -47,7 +47,7 @@ producing `correct | incorrect | pending | extra` per position.
 `TypingSessionEngine` consumes **full input snapshots**, not key events: Khmer
 IMEs compose a cluster over several keystrokes, so diffing snapshots is the
 only reliable observation point. It tracks keystrokes, backspaces, and
-*committed* errors — the in-progress final cluster is exempt while it is still
+_committed_ errors — the in-progress final cluster is exempt while it is still
 a prefix of its target (mid-composition is not a mistake).
 
 Metric conventions (Khmer has no inter-word spaces, so the usual 5-chars-per-
@@ -71,7 +71,7 @@ word rule is applied to clusters):
 - Lessons are JSON content (`{ exercises: [...] }`) seeded via
   `prisma db seed`; list endpoints paginate with `{ data, meta }`.
 - `POST /sessions` validates metric ranges and awards `XP = round(netWpm ×
-  accuracy)` atomically with the session insert.
+accuracy)` atomically with the session insert.
 
 ## Web
 
@@ -84,8 +84,37 @@ word rule is applied to clusters):
 - `TypingArea` renders one span per cluster with status coloring; the hidden
   input works with IME composition rather than intercepting keys.
 
+## Billing & entitlements (Milestone 2)
+
+The monetization foundation the business model builds on. Plans, features, and
+their mapping are **database rows** (`plans`, `features`, `plan_features`),
+seeded by `prisma db seed` — new premium features or plans need no schema
+change. A user's entitlements are the features of their active subscription's
+plan; users without a subscription fall back to the seeded `free` plan
+(freemium by default). Premium plan codes: `premium-monthly`, `premium-yearly`,
+`premium-student-monthly`, `premium-family-monthly`, `premium-lifetime`.
+
+- Feature keys live in `src/billing/feature-keys.ts` (`FEATURES.*`) — stable
+  API identifiers, never renamed once shipped.
+- Any route gains gating with `@RequiresFeature(FEATURES.X)`; the global
+  `EntitlementsGuard` rejects unentitled users with
+  `403 { error: "FEATURE_NOT_AVAILABLE", feature }`. Guard order is
+  JWT → Roles → Entitlements (AuthModule registers its guards before
+  BillingModule).
+- `GET /entitlements/me` returns `{ plan, features }` for the web app.
+- `POST /admin/subscriptions` (ADMIN) activates a plan for a user via
+  `SubscriptionsService.grant`, which cancels the previous subscription and
+  computes `currentPeriodEnd` (month/year; lifetime = null). Payment provider
+  webhooks (Stripe, ABA PayWay, ACLEDA, Wing, KHQR) will call this same method
+  in a later milestone.
+- First premium feature: `GET /sessions/me/analytics`
+  (`advanced-analytics`) — totals, bests, averages, and a 30-day daily
+  breakdown.
+
 ## Known deferrals (future milestones)
 
+Payment provider integrations (Stripe, ABA PayWay, ACLEDA, Wing, KHQR),
+coupons/referrals/affiliates, organization & school licensing, usage limits,
 Redis-backed rate limiting/caching, refresh-token cookies, teacher/parent
 portals, gamification beyond XP, multiplayer, AI coach/lesson generator, PWA
 and offline, MinIO/Prometheus/Grafana/Nginx, deployment images.

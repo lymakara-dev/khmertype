@@ -1,0 +1,2 @@
+# pnpm rewrites the lockfile in its own style; formatting it just causes churn
+pnpm-lock.yaml

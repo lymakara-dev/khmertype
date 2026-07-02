@@ -2,12 +2,14 @@ import { Body, Controller, Get, Post, Query } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { TypingSession } from "@prisma/client";
 import { CurrentUser } from "../auth/decorators/current-user.decorator";
+import { FEATURES } from "../billing/feature-keys";
+import { RequiresFeature } from "../billing/requires-feature.decorator";
 import { PaginationQueryDto } from "../common/dto/pagination.dto";
 import type { Paginated } from "../common/dto/pagination.dto";
 import type { SafeUser } from "../users/users.service";
 import { CreateSessionDto } from "./dto/create-session.dto";
 import { SessionsService } from "./sessions.service";
-import type { SessionWithXp } from "./sessions.service";
+import type { SessionAnalytics, SessionWithXp } from "./sessions.service";
 
 @ApiTags("sessions")
 @ApiBearerAuth()
@@ -28,5 +30,12 @@ export class SessionsController {
     @Query() query: PaginationQueryDto,
   ): Promise<Paginated<TypingSession>> {
     return this.sessionsService.listForUser(user.id, query);
+  }
+
+  @Get("me/analytics")
+  @RequiresFeature(FEATURES.ADVANCED_ANALYTICS)
+  @ApiOperation({ summary: "Advanced typing analytics (premium)" })
+  analytics(@CurrentUser() user: SafeUser): Promise<SessionAnalytics> {
+    return this.sessionsService.analyticsForUser(user.id);
   }
 }

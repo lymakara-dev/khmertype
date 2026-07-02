@@ -8,6 +8,7 @@ import type {
   LessonSummary,
   Paginated,
   TypingSessionRecord,
+  UserEntitlements,
 } from "./types";
 
 export function useLessons() {
@@ -39,5 +40,12 @@ export function useSubmitSession() {
         method: "POST",
         body: JSON.stringify(input),
       }),
+  });
+}
+
+export function useEntitlements() {
+  return useQuery({
+    queryKey: ["entitlements", "me"],
+    queryFn: () => apiFetch<UserEntitlements>("/entitlements/me"),
   });
 }

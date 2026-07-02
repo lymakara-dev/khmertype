@@ -94,3 +94,10 @@ export interface Paginated<T> {
   data: T[];
   meta: PaginationMeta;
 }
+
+export type PlanTier = "FREE" | "PREMIUM";
+
+export interface UserEntitlements {
+  plan: { code: string; name: string; tier: PlanTier };
+  features: string[];
+}
