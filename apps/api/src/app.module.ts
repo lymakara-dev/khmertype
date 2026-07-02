@@ -3,6 +3,7 @@ import { APP_GUARD, APP_PIPE } from "@nestjs/core";
 import { ConfigModule } from "@nestjs/config";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { AuthModule } from "./auth/auth.module";
+import { BillingModule } from "./billing/billing.module";
 import { validateEnv } from "./config/env.validation";
 import { HealthModule } from "./health/health.module";
 import { LessonsModule } from "./lessons/lessons.module";
@@ -21,6 +22,9 @@ import { UsersModule } from "./users/users.module";
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
     PrismaModule,
     AuthModule,
+    // Guard order matters: AuthModule registers JWT + Roles guards first,
+    // then BillingModule's EntitlementsGuard runs on the authenticated user.
+    BillingModule,
     UsersModule,
     LessonsModule,
     SessionsModule,
