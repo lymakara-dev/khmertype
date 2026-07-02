@@ -38,6 +38,23 @@ enum SessionMode {
   TEST
 }
 
+enum PlanTier {
+  FREE
+  PREMIUM
+}
+
+enum PlanInterval {
+  MONTH
+  YEAR
+  LIFETIME
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELED
+  EXPIRED
+}
+
 model User {
   id            String          @id @default(cuid())
   email         String          @unique
@@ -50,6 +67,7 @@ model User {
   updatedAt     DateTime        @updatedAt
   refreshTokens RefreshToken[]
   sessions      TypingSession[]
+  subscriptions Subscription[]
 
   @@map("users")
 }
@@ -109,4 +127,58 @@ model TypingSession {
   @@index([userId, createdAt])
   @@index([lessonId])
   @@map("typing_sessions")
+}
+
+model Plan {
+  id            String         @id @default(cuid())
+  code          String         @unique
+  name          String
+  tier          PlanTier
+  interval      PlanInterval?
+  priceCents    Int            @default(0)
+  currency      String         @default("USD")
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  features      PlanFeature[]
+  subscriptions Subscription[]
+
+  @@map("plans")
+}
+
+model Feature {
+  id          String        @id @default(cuid())
+  key         String        @unique
+  name        String
+  description String
+  plans       PlanFeature[]
+
+  @@map("features")
+}
+
+model PlanFeature {
+  planId    String
+  featureId String
+  plan      Plan    @relation(fields: [planId], references: [id], onDelete: Cascade)
+  feature   Feature @relation(fields: [featureId], references: [id], onDelete: Cascade)
+
+  @@id([planId, featureId])
+  @@map("plan_features")
+}
+
+model Subscription {
+  id               String             @id @default(cuid())
+  userId           String
+  user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planId           String
+  plan             Plan               @relation(fields: [planId], references: [id], onDelete: Restrict)
+  status           SubscriptionStatus @default(ACTIVE)
+  startedAt        DateTime           @default(now())
+  currentPeriodEnd DateTime?
+  canceledAt       DateTime?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([userId, status])
+  @@map("subscriptions")
 }
