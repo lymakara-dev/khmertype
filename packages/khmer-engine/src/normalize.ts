@@ -4,5 +4,5 @@
  * meaning in Khmer (e.g. suppressing subscript forms before shifters).
  */
 export function normalizeText(text: string): string {
-  return text.replace(/﻿/gu, "").normalize("NFC");
+  return text.replace(/\uFEFF/gu, "").normalize("NFC");
 }
