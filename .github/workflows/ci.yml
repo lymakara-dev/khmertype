@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: khmertype
+          POSTGRES_USER: khmertype
+          POSTGRES_PASSWORD: khmertype
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U khmertype"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://khmertype:khmertype@localhost:5432/khmertype?schema=public
+      JWT_ACCESS_SECRET: ci-access-secret
+      JWT_REFRESH_SECRET: ci-refresh-secret
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Prepare database
+        working-directory: apps/api
+        run: |
+          pnpm exec prisma generate
+          pnpm exec prisma migrate deploy
+          pnpm exec prisma db seed
+      - name: Build
+        run: pnpm -r build
+      - name: Lint
+        run: pnpm -r lint
+      - name: Typecheck
+        run: pnpm -r typecheck
+      - name: Engine tests
+        run: pnpm --filter @khmertype/khmer-engine test
+      - name: Web tests
+        run: pnpm --filter @khmertype/web test
+      - name: API e2e tests
+        run: pnpm --filter @khmertype/api test:e2e
