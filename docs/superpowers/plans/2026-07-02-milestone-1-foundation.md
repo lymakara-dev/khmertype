@@ -24,9 +24,11 @@
 ### Task 1: Monorepo scaffold + infrastructure
 
 **Files:**
+
 - Create: `pnpm-workspace.yaml`, `package.json`, `.gitignore`, `.editorconfig`, `.prettierrc`, `tsconfig.base.json`, `docker-compose.yml`, `.env.example`, `README.md`
 
 **Interfaces:**
+
 - Produces: workspace layout `apps/*`, `packages/*`; root scripts `pnpm build|test|lint` fan out via `pnpm -r`; Postgres on `localhost:5432` (db `khmertype`, user `khmertype`, password from `.env`), Redis on `localhost:6379`.
 
 - [ ] Step 1: `pnpm-workspace.yaml` with `packages: ["apps/*", "packages/*"]`.
@@ -40,10 +42,12 @@
 ### Task 2: khmer-engine — grapheme segmentation
 
 **Files:**
+
 - Create: `packages/khmer-engine/package.json`, `tsconfig.json`, `vitest.config.ts`, `src/unicode.ts`, `src/segment.ts`, `src/index.ts`
 - Test: `packages/khmer-engine/test/segment.test.ts`
 
 **Interfaces:**
+
 - Produces:
   - `segmentGraphemes(text: string): string[]` — splits into user-perceived characters; Khmer clusters (base + coeng subscripts + dependent vowels + signs + ZWJ/ZWNJ) stay intact.
   - `src/unicode.ts` exports Khmer range predicates: `isKhmerConsonant`, `isKhmerDependentVowel`, `isKhmerSign`, `COENG` (U+17D2), `ZWJ`, `ZWNJ`, `isKhmer(codePoint: number): boolean`.
@@ -72,7 +76,7 @@ describe("segmentGraphemes", () => {
     expect(segmentGraphemes("អ្នក")).toEqual(["អ្ន", "ក"]);
   });
   it("handles mixed Khmer and Latin", () => {
-    expect(segmentGraphemes("Khmer ភាសា")).toEqual(["K","h","m","e","r"," ","ភា","សា"]);
+    expect(segmentGraphemes("Khmer ភាសា")).toEqual(["K", "h", "m", "e", "r", " ", "ភា", "សា"]);
   });
   it("returns [] for empty string", () => {
     expect(segmentGraphemes("")).toEqual([]);
@@ -87,10 +91,12 @@ describe("segmentGraphemes", () => {
 ### Task 3: khmer-engine — normalization + comparison
 
 **Files:**
+
 - Create: `src/normalize.ts`, `src/compare.ts`
 - Test: `test/normalize.test.ts`, `test/compare.test.ts`
 
 **Interfaces:**
+
 - Produces:
   - `normalizeText(text: string): string` — NFC normalization; strips BOM; preserves ZWJ/ZWNJ (meaningful in Khmer).
   - `type ClusterStatus = "correct" | "incorrect" | "pending" | "extra"`
@@ -102,10 +108,12 @@ describe("segmentGraphemes", () => {
 ### Task 4: khmer-engine — session + metrics
 
 **Files:**
+
 - Create: `src/session.ts`, `src/metrics.ts`
 - Test: `test/session.test.ts`, `test/metrics.test.ts`
 
 **Interfaces:**
+
 - Produces:
   - `class TypingSessionEngine { constructor(target: string); input(typed: string, timestampMs: number): SessionState; get state(): SessionState }` — feed the full current input value (IME-safe: Khmer IMEs compose clusters over multiple keystrokes, so we diff snapshots rather than trusting keydown events).
   - `interface SessionState { clusters: ClusterComparison[]; startedAt: number | null; endedAt: number | null; complete: boolean; keystrokes: number; backspaces: number; errorsCommitted: number }`
@@ -117,9 +125,11 @@ describe("segmentGraphemes", () => {
 ### Task 5: NestJS API scaffold
 
 **Files:**
+
 - Create: `apps/api/` (NestJS 11 app): `src/main.ts`, `src/app.module.ts`, `src/config/env.validation.ts`, `src/health/health.controller.ts`, Jest config, `.eslintrc`
 
 **Interfaces:**
+
 - Produces: API on `:4000`, global `ValidationPipe({ whitelist: true, transform: true })`, helmet, CORS restricted to `WEB_ORIGIN`, `@nestjs/throttler` global guard (100 req/60s default), Swagger UI at `/docs`, `GET /health` → `{ status: "ok" }`. Env validated at boot via class-validator (fail fast on missing secrets).
 
 - [ ] Step 1: Scaffold with Nest CLI into `apps/api`, wire workspace tsconfig. Step 2: Env validation + config module. Step 3: Health controller with e2e test (supertest). Step 4: Swagger + helmet + throttler + CORS in `main.ts`. Step 5: Tests + build pass. Step 6: Commit `feat(api): NestJS scaffold with health, swagger, security baseline`.
@@ -127,9 +137,11 @@ describe("segmentGraphemes", () => {
 ### Task 6: Prisma schema + migration
 
 **Files:**
+
 - Create: `apps/api/prisma/schema.prisma`, `src/prisma/prisma.module.ts`, `src/prisma/prisma.service.ts`, `prisma/seed.ts`
 
 **Interfaces:**
+
 - Produces models (all with `id String @id @default(cuid())`, `createdAt`, `updatedAt`):
   - `enum Role { STUDENT TEACHER PARENT ADMIN }`
   - `User { email @unique, passwordHash, displayName, role Role @default(STUDENT), xp Int @default(0), level Int @default(1), refreshTokens RefreshToken[], sessions TypingSession[] }`
@@ -145,10 +157,12 @@ describe("segmentGraphemes", () => {
 ### Task 7: Auth module (JWT + RBAC)
 
 **Files:**
+
 - Create: `apps/api/src/auth/` (module, controller, service, dtos, strategies, guards, decorators), `src/users/` (module, service, controller)
 - Test: `apps/api/test/auth.e2e-spec.ts`
 
 **Interfaces:**
+
 - Produces:
   - `POST /auth/register { email, password (min 8), displayName }` → `{ user, accessToken, refreshToken }` (password hashed with argon2id; email lowercased/trimmed).
   - `POST /auth/login { email, password }` → same shape; 401 on bad credentials (uniform message, no user enumeration). Throttled 5/min.
@@ -164,10 +178,12 @@ describe("segmentGraphemes", () => {
 ### Task 8: Lessons + sessions API
 
 **Files:**
+
 - Create: `apps/api/src/lessons/`, `apps/api/src/sessions/`
 - Test: `apps/api/test/lessons.e2e-spec.ts`, `test/sessions.e2e-spec.ts`
 
 **Interfaces:**
+
 - Produces:
   - `GET /lessons?category=&page=&limit=&sort=order` — public, paginated `{ data, meta: { page, limit, total, totalPages } }`, only `published: true` for non-admins.
   - `GET /lessons/:slug` — full lesson content.
@@ -180,9 +196,11 @@ describe("segmentGraphemes", () => {
 ### Task 9: Next.js web scaffold
 
 **Files:**
+
 - Create: `apps/web/` — Next.js 15 (App Router, TS, Tailwind), shadcn/ui init, base layout with Khmer font (Noto Sans Khmer via `next/font`), dark mode (class strategy), providers (TanStack Query), `src/lib/api.ts` fetch client with token refresh, Zustand auth store.
 
 **Interfaces:**
+
 - Produces: `apiFetch<T>(path, init?): Promise<T>` attaching access token, auto-refresh on 401 once; `useAuthStore` `{ user, accessToken, login(), logout(), hydrate() }` (refresh token in httpOnly-style storage is not possible SPA-side; store refresh in `localStorage`, access in memory — documented tradeoff for milestone 1); route group `(auth)` for login/register; `(app)` for authed pages with redirect.
 - Consumes: API endpoints from Tasks 7–8; `khmer-engine` workspace package.
 
@@ -191,9 +209,11 @@ describe("segmentGraphemes", () => {
 ### Task 10: Khmer keyboard + practice screen
 
 **Files:**
+
 - Create: `apps/web/src/components/keyboard/layout-nida.ts` (full NiDA Khmer layout: per-key `{ code, base, shift, finger, hand }` for all 4 rows + space), `keyboard.tsx` (renders layout, highlights next key + finger, shift state), `apps/web/src/components/practice/typing-area.tsx`, `apps/web/src/app/(app)/practice/page.tsx`, `apps/web/src/app/(app)/dashboard/page.tsx`
 
 **Interfaces:**
+
 - Consumes: `TypingSessionEngine`, `computeMetrics`, `segmentGraphemes` from `@khmertype/khmer-engine`; `POST /sessions` from Task 8.
 - Produces: practice page: fetch lesson → render target text as cluster spans (correct=green, incorrect=red, current=underlined caret) → hidden input captures IME-composed Khmer → live WPM/accuracy HUD → on completion, results card (Framer Motion) and session POSTed. Keyboard shows which physical key produces the next needed character (search layout by base/shift value), finger color coding, responsive, hidden on small screens by toggle.
 
@@ -202,9 +222,11 @@ describe("segmentGraphemes", () => {
 ### Task 11: CI + docs
 
 **Files:**
+
 - Create: `.github/workflows/ci.yml`, update `README.md`, `docs/architecture.md`
 
 **Interfaces:**
+
 - Produces: CI: pnpm install → lint → typecheck → engine tests → api tests (with Postgres service container) → web build. README: setup, env, scripts, architecture diagram (mermaid).
 
 - [ ] Step 1: Workflow file. Step 2: README + architecture doc. Step 3: Full local green run (`pnpm -r build && pnpm -r test && pnpm -r lint`). Step 4: Commit `chore: CI pipeline and documentation`.

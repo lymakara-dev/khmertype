@@ -13,10 +13,10 @@ export class EntitlementsGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const feature = this.reflector.getAllAndOverride<FeatureKey | undefined>(
-      REQUIRES_FEATURE_KEY,
-      [context.getHandler(), context.getClass()],
-    );
+    const feature = this.reflector.getAllAndOverride<FeatureKey | undefined>(REQUIRES_FEATURE_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
     if (feature === undefined) return true;
     const { user } = context.switchToHttp().getRequest<{ user?: SafeUser }>();
     if (!user) return false;

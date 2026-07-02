@@ -33,7 +33,10 @@ const k = (
   shift: string | null,
   finger: Finger,
   width?: number,
-): KeyDef => (width === undefined ? { code, label, base, shift, finger } : { code, label, base, shift, finger, width });
+): KeyDef =>
+  width === undefined
+    ? { code, label, base, shift, finger }
+    : { code, label, base, shift, finger, width };
 
 export const NIDA_ROWS: KeyDef[][] = [
   [

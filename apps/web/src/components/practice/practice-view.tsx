@@ -154,9 +154,7 @@ export function PracticeView() {
       )}
 
       {user === null && result !== null && (
-        <p className="text-sm text-muted-foreground">
-          Log in to save your progress and earn XP.
-        </p>
+        <p className="text-sm text-muted-foreground">Log in to save your progress and earn XP.</p>
       )}
     </div>
   );
