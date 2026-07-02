@@ -1,4 +1,5 @@
-import { LessonCategory, PrismaClient } from "@prisma/client";
+import { LessonCategory, PlanInterval, PlanTier, PrismaClient } from "@prisma/client";
+import { FEATURE_CATALOG, FREE_PLAN_CODE } from "../src/billing/feature-keys";
 
 const prisma = new PrismaClient();
 
@@ -146,6 +147,98 @@ const lessons: SeedLesson[] = [
   },
 ];
 
+interface SeedPlan {
+  code: string;
+  name: string;
+  tier: PlanTier;
+  interval: PlanInterval | null;
+  priceCents: number;
+  premium: boolean; // premium plans get every feature in the catalog
+}
+
+const plans: SeedPlan[] = [
+  {
+    code: FREE_PLAN_CODE,
+    name: "Free",
+    tier: PlanTier.FREE,
+    interval: null,
+    priceCents: 0,
+    premium: false,
+  },
+  {
+    code: "premium-monthly",
+    name: "Premium Monthly",
+    tier: PlanTier.PREMIUM,
+    interval: PlanInterval.MONTH,
+    priceCents: 499,
+    premium: true,
+  },
+  {
+    code: "premium-yearly",
+    name: "Premium Yearly",
+    tier: PlanTier.PREMIUM,
+    interval: PlanInterval.YEAR,
+    priceCents: 3999,
+    premium: true,
+  },
+  {
+    code: "premium-student-monthly",
+    name: "Premium Student",
+    tier: PlanTier.PREMIUM,
+    interval: PlanInterval.MONTH,
+    priceCents: 299,
+    premium: true,
+  },
+  {
+    code: "premium-family-monthly",
+    name: "Premium Family",
+    tier: PlanTier.PREMIUM,
+    interval: PlanInterval.MONTH,
+    priceCents: 999,
+    premium: true,
+  },
+  {
+    code: "premium-lifetime",
+    name: "Premium Lifetime",
+    tier: PlanTier.PREMIUM,
+    interval: PlanInterval.LIFETIME,
+    priceCents: 9900,
+    premium: true,
+  },
+];
+
+async function seedBilling(): Promise<void> {
+  const featureIds = new Map<string, string>();
+  for (const def of FEATURE_CATALOG) {
+    const feature = await prisma.feature.upsert({
+      where: { key: def.key },
+      update: { name: def.name, description: def.description },
+      create: def,
+    });
+    featureIds.set(def.key, feature.id);
+  }
+
+  for (const seed of plans) {
+    const { premium, ...data } = seed;
+    const plan = await prisma.plan.upsert({
+      where: { code: seed.code },
+      update: data,
+      create: data,
+    });
+    // Reset the mapping so re-seeding converges on the catalog.
+    await prisma.planFeature.deleteMany({ where: { planId: plan.id } });
+    if (premium) {
+      await prisma.planFeature.createMany({
+        data: FEATURE_CATALOG.map((def) => ({
+          planId: plan.id,
+          featureId: featureIds.get(def.key) as string,
+        })),
+      });
+    }
+  }
+  console.log(`Seeded ${FEATURE_CATALOG.length} features and ${plans.length} plans.`);
+}
+
 async function main(): Promise<void> {
   for (const lesson of lessons) {
     const { exercises: lessonExercises, ...fields } = lesson;
@@ -157,6 +250,7 @@ async function main(): Promise<void> {
   }
   const count = await prisma.lesson.count();
   console.log(`Seeded ${lessons.length} lessons (${count} total in database).`);
+  await seedBilling();
 }
 
 main()
