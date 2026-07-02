@@ -73,6 +73,9 @@ function Key({
   isHomeRow: boolean;
 }) {
   const display = showShift && def.shift !== null ? def.shift : def.base;
+  // Zero-width characters (e.g. the spacebar's ZWSP) survive trim(); treat them
+  // as blank so the key falls back to its "Space" legend rather than a gap.
+  const glyph = display?.replace(/[​‌‍]/g, "").trim() ?? "";
   const isLabelKey = def.base === null;
   return (
     <div
@@ -86,7 +89,7 @@ function Key({
       )}
       style={{ flexGrow: def.width ?? 1 }}
     >
-      {display !== null && display.trim() !== "" ? (
+      {glyph !== "" ? (
         <span className="font-khmer text-base leading-none sm:text-lg">{display}</span>
       ) : (
         <span className="text-[10px] uppercase tracking-wide opacity-70">{def.label}</span>

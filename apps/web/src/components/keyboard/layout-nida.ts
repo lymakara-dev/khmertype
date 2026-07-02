@@ -5,9 +5,10 @@
  * Notable NiDA quirks:
  * - `j` types the coeng (U+17D2), which combines with the next consonant to
  *   form its subscript.
- * - The spacebar conventionally types a zero-width space; a breaking space is
- *   Shift+Space. Milestone 1 lesson texts use breaking spaces, so `base` is a
- *   normal space here and the ZWSP nuance is kept for a later milestone.
+ * - The spacebar types a zero-width space (U+200B), the invisible intra-phrase
+ *   word boundary Khmer uses instead of a visible gap; a breaking space
+ *   (U+0020) is Shift+Space. Lesson texts use breaking spaces, so the on-screen
+ *   guide highlights Shift+Space for them.
  */
 
 export type Finger = "l5" | "l4" | "l3" | "l2" | "r2" | "r3" | "r4" | "r5" | "thumb";
@@ -100,7 +101,7 @@ export const NIDA_ROWS: KeyDef[][] = [
     k("Slash", "/", "៊", "?", "r5"),
     k("ShiftRight", "Shift", null, null, "r5", 2.3),
   ],
-  [k("Space", "Space", " ", "​", "thumb", 9)],
+  [k("Space", "Space", "​", " ", "thumb", 9)],
 ];
 
 export interface KeyMatch {
