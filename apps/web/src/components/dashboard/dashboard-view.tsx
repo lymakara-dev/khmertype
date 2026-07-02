@@ -5,14 +5,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useMySessions } from "@/lib/queries";
+import { useEntitlements, useMySessions } from "@/lib/queries";
 import { useAuthStore } from "@/stores/auth-store";
+import { PlanBadge } from "./plan-badge";
 
 export function DashboardView() {
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const status = useAuthStore((state) => state.status);
   const sessions = useMySessions(10);
+  const entitlements = useEntitlements();
 
   useEffect(() => {
     if (status === "guest") router.replace("/login");
@@ -29,6 +31,7 @@ export function DashboardView() {
 
   return (
     <div className="flex flex-col gap-6">
+      <PlanBadge entitlements={entitlements.data} />
       <div className="grid gap-4 sm:grid-cols-4">
         <StatCard label="XP" value={user.xp} />
         <StatCard label="Level" value={user.level} />
