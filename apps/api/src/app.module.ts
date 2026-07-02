@@ -5,7 +5,9 @@ import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { AuthModule } from "./auth/auth.module";
 import { validateEnv } from "./config/env.validation";
 import { HealthModule } from "./health/health.module";
+import { LessonsModule } from "./lessons/lessons.module";
 import { PrismaModule } from "./prisma/prisma.module";
+import { SessionsModule } from "./sessions/sessions.module";
 import { UsersModule } from "./users/users.module";
 
 @Module({
@@ -20,6 +22,8 @@ import { UsersModule } from "./users/users.module";
     PrismaModule,
     AuthModule,
     UsersModule,
+    LessonsModule,
+    SessionsModule,
     HealthModule,
   ],
   providers: [
