@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Spiral } from "@/components/kbach";
 import { Badge } from "@/components/ui/badge";
 import type { UserEntitlements } from "@/lib/types";
 
@@ -13,7 +14,14 @@ export function PlanBadge({ entitlements }: { entitlements: UserEntitlements | u
   const premium = entitlements.plan.tier === "PREMIUM";
   return (
     <div className="flex items-center gap-2">
-      <Badge variant={premium ? "default" : "secondary"}>{entitlements.plan.name}</Badge>
+      {premium ? (
+        <Badge variant="premium">
+          <Spiral size={12} className="text-ochre" />
+          {entitlements.plan.name}
+        </Badge>
+      ) : (
+        <Badge variant="secondary">{entitlements.plan.name}</Badge>
+      )}
       {!premium && (
         <Link href="/practice" className="text-xs text-muted-foreground underline">
           Upgrade for AI coaching &amp; advanced analytics

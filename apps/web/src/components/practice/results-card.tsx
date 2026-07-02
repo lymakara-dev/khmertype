@@ -24,9 +24,9 @@ export function ResultsCard({ result, xpAwarded, onRetry, onNext }: ResultsCardP
       <Card>
         <CardHeader>
           <CardTitle className="flex items-baseline justify-between">
-            <span>Exercise complete</span>
+            <span className="font-display text-lg">Exercise complete</span>
             {xpAwarded !== null && (
-              <span className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
+              <span className="rounded-full bg-terracotta/10 px-3 py-1 text-sm font-semibold text-terracotta">
                 +{xpAwarded} XP
               </span>
             )}

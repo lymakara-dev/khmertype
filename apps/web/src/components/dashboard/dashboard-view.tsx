@@ -3,9 +3,11 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Medallion } from "@/components/kbach";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useEntitlements, useMySessions } from "@/lib/queries";
+import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
 import { PlanBadge } from "./plan-badge";
 
@@ -33,12 +35,13 @@ export function DashboardView() {
     <div className="flex flex-col gap-6">
       <PlanBadge entitlements={entitlements.data} />
       <div className="grid gap-4 sm:grid-cols-4">
-        <StatCard label="XP" value={user.xp} />
+        <StatCard label="XP" value={user.xp} accent="text-terracotta" />
         <StatCard label="Level" value={user.level} />
         <StatCard label="Best WPM" value={Math.round(best)} />
         <StatCard
           label="Avg accuracy"
           value={avgAccuracy === null ? "—" : `${Math.round(avgAccuracy * 100)}%`}
+          accent={avgAccuracy === null ? undefined : "text-jade"}
         />
       </div>
 
@@ -86,12 +89,23 @@ export function DashboardView() {
   );
 }
 
-function StatCard({ label, value }: { label: string; value: string | number }) {
+function StatCard({
+  label,
+  value,
+  accent,
+}: {
+  label: string;
+  value: string | number;
+  accent?: string;
+}) {
   return (
     <Card>
       <CardContent className="pt-6">
-        <p className="text-sm text-muted-foreground">{label}</p>
-        <p className="text-3xl font-semibold">{value}</p>
+        <div className="flex items-center justify-between">
+          <p className="text-sm text-muted-foreground">{label}</p>
+          <Medallion size={18} className="text-ochre/70" />
+        </div>
+        <p className={cn("font-display text-3xl font-bold", accent)}>{value}</p>
       </CardContent>
     </Card>
   );

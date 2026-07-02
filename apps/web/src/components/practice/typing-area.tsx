@@ -17,10 +17,10 @@ interface TypingAreaProps {
 }
 
 const STATUS_CLASSES: Record<string, string> = {
-  correct: "text-emerald-600 dark:text-emerald-400",
-  incorrect: "text-red-600 underline decoration-red-500 decoration-2 dark:text-red-400",
-  pending: "text-muted-foreground/70",
-  extra: "bg-red-500/20 text-red-600 dark:text-red-400",
+  correct: "text-jade",
+  incorrect: "text-brick underline decoration-brick/50 decoration-2 underline-offset-4",
+  pending: "text-sand-400",
+  extra: "bg-brick/15 text-brick",
 };
 
 export function TypingArea({ target, onStateChange, onComplete }: TypingAreaProps) {
@@ -58,9 +58,13 @@ export function TypingArea({ target, onStateChange, onComplete }: TypingAreaProp
       onClick={() => inputRef.current?.focus()}
       data-testid="typing-area"
     >
-      <div className="flex items-center gap-6 text-sm text-muted-foreground">
-        <Metric label="WPM" value={Math.round(metrics.netWpm)} />
-        <Metric label="Accuracy" value={`${Math.round(metrics.accuracy * 100)}%`} />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Metric label="Net WPM" value={Math.round(metrics.netWpm)} accent="text-terracotta" />
+        <Metric
+          label="Accuracy"
+          value={`${Math.round(metrics.accuracy * 100)}%`}
+          accent="text-jade"
+        />
         <Metric label="Errors" value={state.errorsCommitted} />
         <Metric
           label="Progress"
@@ -79,7 +83,8 @@ export function TypingArea({ target, onStateChange, onComplete }: TypingAreaProp
             data-status={cluster.status}
             className={cn(
               STATUS_CLASSES[cluster.status],
-              index === currentIndex && "rounded-sm border-b-2 border-primary bg-primary/10",
+              index === currentIndex &&
+                "rounded-sm border-b-[3px] border-primary bg-primary/10 pb-0.5 text-foreground",
             )}
           >
             {cluster.target ?? cluster.typed}
@@ -93,7 +98,7 @@ export function TypingArea({ target, onStateChange, onComplete }: TypingAreaProp
         onChange={handleChange}
         autoFocus
         aria-label="Type the text above"
-        className="font-khmer w-full rounded-md border bg-background px-3 py-2 text-lg outline-none focus:ring-2 focus:ring-ring"
+        className="font-khmer w-full rounded-md border bg-card px-3 py-2 text-lg outline-none focus:ring-2 focus:ring-ring"
         autoComplete="off"
         autoCorrect="off"
         autoCapitalize="off"
@@ -104,10 +109,19 @@ export function TypingArea({ target, onStateChange, onComplete }: TypingAreaProp
   );
 }
 
-function Metric({ label, value }: { label: string; value: string | number }) {
+function Metric({
+  label,
+  value,
+  accent,
+}: {
+  label: string;
+  value: string | number;
+  accent?: string;
+}) {
   return (
-    <span>
-      <span className="font-semibold text-foreground">{value}</span> {label}
-    </span>
+    <div className="rounded-lg border bg-muted px-4 py-2.5">
+      <div className="text-[11px] tracking-[0.12em] text-muted-foreground uppercase">{label}</div>
+      <div className={cn("font-display text-2xl font-bold", accent)}>{value}</div>
+    </div>
   );
 }

@@ -4,17 +4,21 @@ import { cn } from "@/lib/utils";
 import { FINGER_LABELS, NIDA_ROWS, findKeyFor } from "./layout-nida";
 import type { Finger, KeyDef } from "./layout-nida";
 
+// Finger-zone tints stay inside the kbach palette: terracotta / ochre / jade at low alpha.
 const FINGER_TINTS: Record<Finger, string> = {
-  l5: "bg-rose-500/10 dark:bg-rose-400/10",
-  l4: "bg-amber-500/10 dark:bg-amber-400/10",
-  l3: "bg-lime-500/10 dark:bg-lime-400/10",
-  l2: "bg-sky-500/10 dark:bg-sky-400/10",
-  r2: "bg-violet-500/10 dark:bg-violet-400/10",
-  r3: "bg-lime-500/10 dark:bg-lime-400/10",
-  r4: "bg-amber-500/10 dark:bg-amber-400/10",
-  r5: "bg-rose-500/10 dark:bg-rose-400/10",
+  l5: "bg-terracotta/10",
+  l4: "bg-ochre/10",
+  l3: "bg-jade/10",
+  l2: "bg-sand-300/40",
+  r2: "bg-sand-300/40",
+  r3: "bg-jade/10",
+  r4: "bg-ochre/10",
+  r5: "bg-terracotta/10",
   thumb: "bg-muted",
 };
+
+/** Row index of the home row in NIDA_ROWS (numbers, top, home, bottom, space). */
+const HOME_ROW_INDEX = 2;
 
 interface KeyboardProps {
   /** Next code point the learner must produce (highlights its key). */
@@ -40,6 +44,7 @@ export function Keyboard({ nextChar, needsBackspace = false, className }: Keyboa
                 def={key}
                 active={key.code === activeCode || (shiftActive && key.code.startsWith("Shift"))}
                 showShift={shiftActive}
+                isHomeRow={rowIndex === HOME_ROW_INDEX}
               />
             ))}
           </div>
@@ -56,15 +61,28 @@ export function Keyboard({ nextChar, needsBackspace = false, className }: Keyboa
   );
 }
 
-function Key({ def, active, showShift }: { def: KeyDef; active: boolean; showShift: boolean }) {
+function Key({
+  def,
+  active,
+  showShift,
+  isHomeRow,
+}: {
+  def: KeyDef;
+  active: boolean;
+  showShift: boolean;
+  isHomeRow: boolean;
+}) {
   const display = showShift && def.shift !== null ? def.shift : def.base;
+  const isLabelKey = def.base === null;
   return (
     <div
       data-active={active || undefined}
       className={cn(
         "relative flex h-10 flex-1 items-center justify-center rounded-md border text-sm transition-colors sm:h-12",
-        FINGER_TINTS[def.finger],
-        active && "border-primary bg-primary text-primary-foreground shadow-md",
+        isLabelKey ? "bg-secondary" : FINGER_TINTS[def.finger],
+        isHomeRow && !active && "border-b-[3px] border-b-ochre",
+        active &&
+          "border-terracotta-700 bg-primary text-primary-foreground shadow-[0_2px_6px_rgba(180,83,43,.35)]",
       )}
       style={{ flexGrow: def.width ?? 1 }}
     >
